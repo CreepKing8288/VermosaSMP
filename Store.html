@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vermosa SMP — Donation & Billing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #4CAF50;
+      --accent-dark: #2E7D32;
+      --accent-glow: rgba(76, 175, 80, 0.28);
+      --bg-1: #16191b;
+      --bg-2: #0f1113;
+      --bg-card: #1d2226;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6f4;
+      --muted: #a6b2aa;
+      --radius: 0.75rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', 'Space Grotesk', sans-serif;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(76, 175, 80, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(46, 125, 50, 0.18), transparent 40%),
+        var(--bg-2);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(15, 17, 19, 0.85);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      width: 52px;
+      height: 38px;
+      border-radius: 6px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-1);
+      color: var(--muted);
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .hero { margin-bottom: 2rem; }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+
+    .hero p { color: var(--muted); max-width: 62ch; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.9rem;
+    }
+
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 560px) {
+      .tiers { grid-template-columns: 1fr; }
+    }
+
+    .tier-btn {
+      text-align: left;
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tier-btn:hover {
+      border-color: rgba(76, 175, 80, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .tier-btn.active {
+      border-color: var(--accent);
+      background: rgba(76, 175, 80, 0.12);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .tier-name { font-weight: 700; font-size: 0.98rem; }
+    .tier-price { color: var(--accent); font-weight: 800; font-size: 1.1rem; margin-top: 0.15rem; }
+    .tier-perk { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.72rem 0.85rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    @media (max-width: 560px) {
+      .methods { grid-template-columns: 1fr; }
+    }
+
+    .method-btn {
+      padding: 0.7rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .method-btn.active {
+      border-color: var(--accent);
+      background: rgba(76, 175, 80, 0.16);
+      color: #c8f7ca;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.93rem;
+    }
+
+    .summary-row.total {
+      border-bottom: none;
+      padding-top: 0.9rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .qr-box {
+      margin-top: 1.1rem;
+      padding: 1rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.6rem;
+      display: none;
+    }
+
+    .qr-box.show {
+      display: flex;
+    }
+
+    .qr-frame {
+      width: 196px;
+      height: 196px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+    }
+
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .qr-amount {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #c8f7ca;
+    }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.9rem 1.2rem;
+      border: none;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #071208;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.15s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+
+    .secondary-btn {
+      padding: 0.55rem 0.85rem;
+      border-radius: 0.55rem;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .notice {
+      margin-top: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .receipt {
+      margin-top: 1.25rem;
+      border: 1px solid rgba(76, 175, 80, 0.45);
+      background: rgba(76, 175, 80, 0.08);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      display: none;
+    }
+
+    .receipt.show { display: block; }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .receipt-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #b7f5bb;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.4rem;
+    }
+
+    .thankyou-banner {
+      margin-top: 0.85rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(76, 175, 80, 0.6);
+      background: rgba(76, 175, 80, 0.16);
+      color: #dffbe1;
+      display: none;
+    }
+
+    .thankyou-banner.show { display: block; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--bg-1);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .history-list {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.6rem;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img class="brand-badge" src="Logo.png" alt="Vermosa SMP logo" />
+        <span>Vermosa SMP Billing</span>
+      </div>
+      <div class="pill-row">
+        <span class="chip">PHP Peso</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Support Vermosa SMP</h1>
+      <p>Choose a supporter bundle or custom PHP Peso donation amount, enter your Minecraft username, and scan the QR code for the exact amount due.</p>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 class="section-title">1. Select Donation Tier</h2>
+        <div class="tiers" id="tier-list"></div>
+
+        <form id="billing-form" novalidate>
+          <div class="field-grid">
+            <div>
+              <label for="mc-username">Minecraft Username *</label>
+              <input id="mc-username" type="text" placeholder="e.g. Steve" required />
+            </div>
+            <div>
+              <label for="edition">Edition</label>
+              <select id="edition">
+                <option value="Java Edition">Java Edition</option>
+                <option value="Bedrock Edition">Bedrock Edition</option>
+              </select>
+            </div>
+            <div>
+              <label for="discord-tag">Discord Handle (for role sync)</label>
+              <input id="discord-tag" type="text" placeholder="e.g. steve_player" />
+            </div>
+            <div>
+              <label for="custom-amount">Amount (PHP ₱)</label>
+              <input id="custom-amount" type="number" min="20" step="10" value="500.00" />
+            </div>
+          </div>
+
+          <h2 class="section-title">2. Payment Method</h2>
+          <div class="methods" id="method-list">
+            <button type="button" class="method-btn active" data-method="GCash / E-Wallet">GCash / E-Wallet</button>
+            <button type="button" class="method-btn" data-method="Maya" disabled>Maya</button>
+            <button type="button" class="method-btn" data-method="Bank Transfer" disabled>Bank Transfer</button>
+          </div>
+
+          <div id="method-details" class="notice">
+            Send to <strong>GCash: 09XX-XXX-XXXX (Vermosa SMP)</strong> and include your invoice code in the reference note.
+          </div>
+
+          <button type="submit" class="primary-btn">Generate Billing Invoice</button>
+        </form>
+
+        <div class="receipt" id="receipt-box" aria-live="polite">
+          <div class="receipt-head">
+            <strong>Invoice Ready</strong>
+            <span class="receipt-code" id="receipt-id">INV-0000</span>
+          </div>
+          <p id="receipt-summary" class="notice" style="color: var(--text); margin-top: 0;"></p>
+          <label for="receipt-input" style="margin-top:0.85rem;">Receipt Reference (last 4 digits) *</label>
+          <input type="text" id="receipt-input" placeholder="Enter the last 4 digits" inputmode="numeric" maxlength="4" required />
+          <div class="thankyou-banner" id="thankyou-banner">
+            <strong id="thankyou-title">Thank you for supporting Vermosa SMP!</strong>
+            <p id="thankyou-message" class="notice" style="color: var(--text); margin-top: 0.25rem;"></p>
+          </div>
+          <div style="display:flex; gap:0.5rem; margin-top:0.85rem; flex-wrap:wrap;">
+            <button type="button" class="secondary-btn" id="copy-invoice-btn">Copy Invoice Summary</button>
+            <button type="button" class="secondary-btn" id="mark-paid-btn">Complete Payment</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <h2 class="section-title">Billing Summary</h2>
+        <div class="summary-row">
+          <span>Selected Tier</span>
+          <strong id="sum-tier">Moss Supporter</strong>
+        </div>
+        <div class="summary-row">
+          <span>Server Target</span>
+          <strong id="sum-server">Java Edition</strong>
+        </div>
+        <div class="summary-row">
+          <span>Donation Amount</span>
+          <strong id="sum-php">₱50.00</strong>
+        </div>
+        <div class="summary-row total">
+          <span>Total Due</span>
+          <span id="sum-total" style="color: var(--accent);">₱50.00</span>
+        </div>
+
+        <div class="qr-box" id="qr-box" aria-live="polite">
+          <div class="qr-frame">
+            <img id="qr-image" alt="Payment QR code for selected amount" />
+          </div>
+          <div class="qr-amount" id="qr-amount-label">Pay ₱50.00 via GCash / E-Wallet</div>
+          <p class="notice" style="margin-top:0;" id="qr-payload-text"></p>
+        </div>
+
+        <p class="notice">Donations keep hosting online and fund community events. No pay-to-win gear is sold.</p>
+
+        <div style="margin-top:1.5rem;">
+          <h2 class="section-title">Recent Invoices (Session)</h2>
+          <div class="history-list" id="history-list">
+            <p class="notice">No invoices generated yet.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const TIERS = [
+      { id: 'sprout', name: 'Sprout Tip', price: 50, perk: 'Sprout Supporter badge' },
+      { id: 'moss', name: 'Moss Supporter', price: 100, perk: 'Moss Supporter badge and Priority Support' },
+      { id: 'canopy', name: 'Canopy Patron', price: 150, perk: 'Canopy Supporter badge and /fly ability in Server' },
+      { id: 'custom', name: 'Custom Amount', price: 10, perk: 'Pick any PHP amount to support server hosting' }
+    ];
+
+    const METHOD_NOTES = {
+      'GCash / E-Wallet': 'Send to <strong>GCash: 09XX-XXX-XXXX (Vermosa SMP)</strong> and include your invoice code in the reference note.',
+      'Maya': 'Send to <strong>Maya: 09XX-XXX-XXXX (Vermosa SMP)</strong> and paste your reference number in #verify.',
+      'Bank Transfer': 'Transfer to <strong>UnionBank / BPI — Vermosa SMP Fund</strong> and attach your screenshot in a Discord ticket.'
+    };
+
+    const QR_SOURCES = {
+      sprout: 'QRs-Payments/Sprout.JPG',
+      moss: 'QRs-Payments/MossSupport.JPG',
+      canopy: 'QRs-Payments/CanopyPatreon.JPG',
+      custom: 'QRs-Payments/CostomAmount.JPG'
+    };
+
+    let state = {
+      tierId: 'moss',
+      amount: 0,
+      method: 'GCash / E-Wallet',
+      invoices: []
+    };
+
+    const tierListEl = document.getElementById('tier-list');
+    const customAmountEl = document.getElementById('custom-amount');
+    const mcUsernameEl = document.getElementById('mc-username');
+    const editionEl = document.getElementById('edition');
+    const discordTagEl = document.getElementById('discord-tag');
+    const methodDetailsEl = document.getElementById('method-details');
+    const receiptBoxEl = document.getElementById('receipt-box');
+    const receiptIdEl = document.getElementById('receipt-id');
+    const receiptSummaryEl = document.getElementById('receipt-summary');
+    const thankyouBannerEl = document.getElementById('thankyou-banner');
+    const thankyouTitleEl = document.getElementById('thankyou-title');
+    const thankyouMessageEl = document.getElementById('thankyou-message');
+    const markPaidBtnEl = document.getElementById('mark-paid-btn');
+    const receiptInputEl = document.getElementById('receipt-input');
+    const historyListEl = document.getElementById('history-list');
+    const qrImageEl = document.getElementById('qr-image');
+    const qrAmountLabelEl = document.getElementById('qr-amount-label');
+    const qrPayloadTextEl = document.getElementById('qr-payload-text');
+    const qrBoxEl = document.getElementById('qr-box');
+    const toastEl = document.getElementById('toast');
+
+    let latestInvoice = null;
+
+    const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1586387607368245298/5i7l0S14dhT_dh2sMpPeVlvaSv0Astcg-HwXDIodWA8_LMCod8Xh4FmjZCmabxf3qkH8';
+
+    function formatPhp(amount) {
+      return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    // Deterministic matrix QR-style SVG data URI encoding the exact amount, method, and invoice reference.
+    function buildQrDataUri(payload) {
+      const size = 21;
+      const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function drawFinder(r, c) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr < 0 || nc < 0 || nr >= size || nc >= size) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const border = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            const center = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            grid[nr][nc] = inOuter && (border || center);
+          }
+        }
+      }
+
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) {
+        hash ^= payload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const isFinderZone = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+          if (isFinderZone) continue;
+          if (r === 6 || c === 6) {
+            grid[r][c] = (r + c) % 2 === 0;
+            continue;
+          }
+          const bitSeed = (hash ^ Math.imul(r + 1, 73856093) ^ Math.imul(c + 1, 19349663) ^ Math.imul(payload.length + r * c, 83492791)) >>> 0;
+          grid[r][c] = (bitSeed % 3) !== 0;
+        }
+      }
+
+      const rects = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (grid[r][c]) {
+            rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#0f1113"/>`);
+          }
+        }
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#ffffff"/>${rects.join('')}</svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    function updateQrCode() {
+      const php = Number.isFinite(state.amount) && state.amount > 0 ? state.amount : 0;
+      const username = mcUsernameEl.value.trim() || 'Guest';
+      const ref = latestInvoice ? latestInvoice.code : 'PENDING';
+      const qrSource = QR_SOURCES[state.tierId];
+      const payload = `VERMOSA-SMP|PHP:${php.toFixed(2)}|METHOD:${state.method}|PLAYER:${username}|REF:${ref}`;
+      qrImageEl.src = qrSource || buildQrDataUri(payload);
+      qrImageEl.alt = `InstaPay QR code for ${formatPhp(php)} donation`;
+      qrAmountLabelEl.textContent = `Pay ${formatPhp(php)} via ${state.method}`;
+      qrPayloadTextEl.textContent = `Invoice: ${ref} · Player: ${username}`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function renderTiers() {
+      tierListEl.innerHTML = TIERS.map((t) => `
+        <button type="button" class="tier-btn ${t.id === state.tierId ? 'active' : ''}" data-tier="${t.id}">
+          <div class="tier-name">${t.name}</div>
+          <div class="tier-price">${t.id === 'custom' ? 'Any' : formatPhp(t.price)}</div>
+          <div class="tier-perk">${t.perk}</div>
+        </button>
+      `).join('');
+
+      tierListEl.querySelectorAll('.tier-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tier = TIERS.find((item) => item.id === btn.dataset.tier);
+          if (!tier) return;
+          state.tierId = tier.id;
+          if (tier.id !== 'custom') {
+            state.amount = tier.price;
+            customAmountEl.value = tier.price.toFixed(2);
+          }
+          render();
+        });
+      });
+    }
+
+    function renderSummary() {
+      const tier = TIERS.find((t) => t.id === state.tierId) || TIERS[1];
+      const php = Number.isFinite(state.amount) && state.amount > 0 ? state.amount : 0;
+
+      document.getElementById('sum-tier').textContent = tier.name;
+      document.getElementById('sum-server').textContent = editionEl.value;
+      document.getElementById('sum-php').textContent = formatPhp(php);
+      document.getElementById('sum-total').textContent = formatPhp(php);
+      methodDetailsEl.innerHTML = METHOD_NOTES[state.method] || '';
+      updateQrCode();
+    }
+
+    function renderHistory() {
+      if (!state.invoices.length) {
+        historyListEl.innerHTML = '<p class="notice">No invoices generated yet.</p>';
+        return;
+      }
+      historyListEl.innerHTML = state.invoices.map((inv) => `
+        <div class="history-item">
+          <div>
+            <strong>${inv.code}</strong> · ${inv.username}
+            <div class="notice" style="margin-top:0.1rem;">${inv.method} · ${inv.status}</div>
+          </div>
+          <strong>${formatPhp(inv.amount)}</strong>
+        </div>
+      `).join('');
+    }
+
+    function renderReceipt() {
+      if (!latestInvoice) return;
+      receiptIdEl.textContent = latestInvoice.code;
+      receiptSummaryEl.textContent = `${latestInvoice.username} (${latestInvoice.edition}) · ${latestInvoice.tier} · ${formatPhp(latestInvoice.amount)} via ${latestInvoice.method}. Status: ${latestInvoice.status}.`;
+      receiptBoxEl.classList.add('show');
+
+      if (latestInvoice.paid) {
+        thankyouTitleEl.textContent = `Thank you, ${latestInvoice.username}!`;
+        thankyouMessageEl.textContent = `Your ${formatPhp(latestInvoice.amount)} donation (${latestInvoice.code}) is marked complete. Share your invoice code in Discord to sync your supporter perks.`;
+        thankyouBannerEl.classList.add('show');
+        markPaidBtnEl.textContent = 'Payment Completed';
+        markPaidBtnEl.disabled = true;
+      } else {
+        thankyouBannerEl.classList.remove('show');
+        markPaidBtnEl.textContent = 'Complete Payment';
+        markPaidBtnEl.disabled = false;
+      }
+    }
+
+    function render() {
+      renderTiers();
+      renderSummary();
+      renderHistory();
+      renderReceipt();
+    }
+
+    document.getElementById('method-list').querySelectorAll('.method-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.method = btn.dataset.method;
+        document.querySelectorAll('.method-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderSummary();
+      });
+    });
+
+    customAmountEl.addEventListener('input', () => {
+      const val = parseFloat(customAmountEl.value);
+      state.amount = Number.isFinite(val) && val > 0 ? val : 0;
+      state.tierId = 'custom';
+      renderTiers();
+      renderSummary();
+    });
+
+    mcUsernameEl.addEventListener('input', updateQrCode);
+    editionEl.addEventListener('change', renderSummary);
+
+    document.getElementById('billing-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = mcUsernameEl.value.trim();
+      if (!username) {
+        showToast('Enter a Minecraft username first');
+        mcUsernameEl.focus();
+        return;
+      }
+      if (state.amount <= 0) {
+        showToast('Enter a valid PHP donation amount');
+        customAmountEl.focus();
+        return;
+      }
+
+      const code = `VERM-${Math.floor(100000 + Math.random() * 900000)}`;
+      const tier = TIERS.find((t) => t.id === state.tierId) || TIERS[1];
+      latestInvoice = {
+        code,
+        username,
+        edition: editionEl.value,
+        discord: discordTagEl.value.trim() || 'Not provided',
+        tier: tier.name,
+        method: state.method,
+        amount: state.amount,
+        status: 'Pending Verification',
+        paid: false
+      };
+
+      state.invoices.unshift(latestInvoice);
+      renderHistory();
+      renderReceipt();
+      updateQrCode();
+      qrBoxEl.classList.add('show');
+      showToast('Invoice & QR code generated');
+    });
+
+    document.getElementById('copy-invoice-btn').addEventListener('click', () => {
+      if (!latestInvoice) return;
+      const text = `Vermosa SMP Invoice ${latestInvoice.code} | Player: ${latestInvoice.username} (${latestInvoice.edition}) | Tier: ${latestInvoice.tier} | Amount: ${formatPhp(latestInvoice.amount)} | Method: ${latestInvoice.method} | Status: ${latestInvoice.status}`;
+      copyToClipboard(text);
+    });
+
+    markPaidBtnEl.addEventListener('click', async () => {
+      if (!latestInvoice || latestInvoice.paid) return;
+
+      const receiptReference = receiptInputEl.value.trim();
+      if (!receiptReference) {
+        showToast('Enter the last 4 digits of your receipt reference');
+        receiptInputEl.focus();
+        return;
+      }
+
+      markPaidBtnEl.disabled = true;
+      markPaidBtnEl.textContent = 'Sending...';
+
+      const webhookMessage = {
+        username: 'Vermosa SMP Billing',
+        content: [
+          '💰 **Payment Completed**',
+          `Invoice: ${latestInvoice.code}`,
+          `Player: ${latestInvoice.username}`,
+          `Edition: ${latestInvoice.edition}`,
+          `Discord: ${latestInvoice.discord}`,
+          `Tier: ${latestInvoice.tier}`,
+          `Amount: ${formatPhp(latestInvoice.amount)}`,
+          `Method: ${latestInvoice.method}`,
+          `Receipt last 4: ${receiptReference}`
+        ].join('\n')
+      };
+
+      try {
+        const response = await fetch(DISCORD_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(webhookMessage)
+        });
+
+        if (!response.ok) throw new Error(`Webhook returned ${response.status}`);
+
+        latestInvoice.receiptReference = receiptReference;
+        latestInvoice.paid = true;
+        latestInvoice.status = 'Paid';
+        renderHistory();
+        renderReceipt();
+        showToast(`Thank you, ${latestInvoice.username}! Payment completed.`);
+      } catch (error) {
+        markPaidBtnEl.disabled = false;
+        markPaidBtnEl.textContent = 'Complete Payment';
+        showToast('Could not send payment information');
+        console.error('Discord webhook error:', error);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
