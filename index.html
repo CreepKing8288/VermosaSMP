@@ -16,6 +16,7 @@
         <a href="#discord" class="desktop_navbar_link scroll">Community</a>
         <a href="#about" class="desktop_navbar_link scroll">About Us</a>
         <a href="#join" class="desktop_navbar_link scroll">Store</a>
+        <a href="./Donation.html" onclick="openDonations()" class="desktop_navbar_link scroll">Donations</a>
         <div class="desktop_navbar_link2_div">
         </div>
     </nav>
@@ -27,6 +28,7 @@
             <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#discord">Community</a>
             <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#about">About Us</a>
             <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#join">Store</a>
+            <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="./Donation.html" onclick="openDonations()">Donations</a>
         </div>
         <button type="button" class="icon" aria-label="Toggle menu" onclick="mobile_navbar_link_hider()">&#9776;</button>
         <script>
@@ -384,6 +386,9 @@
             }
         });
 
+        function openDonations() {
+            window.open('./Donation.html', '_blank');
+        }
     </script>
 </body>
 </html>
