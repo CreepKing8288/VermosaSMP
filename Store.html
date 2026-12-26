@@ -94,6 +94,24 @@
 
     .hero { margin-bottom: 2rem; }
 
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 1rem;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      background: var(--bg-2);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+
+    .back-btn:hover {
+      border-color: var(--accent);
+      color: #c8f7ca;
+    }
+
     .hero h1 {
       font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(1.8rem, 4vw, 2.75rem);
@@ -149,6 +167,14 @@
       color: var(--text);
       cursor: pointer;
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tier-logo {
+      width: 100%;
+      height: 58px;
+      margin-bottom: 0.65rem;
+      object-fit: contain;
+      display: block;
     }
 
     .tier-btn:hover {
@@ -419,6 +445,7 @@
 
   <main class="container">
     <section class="hero">
+      <a class="back-btn" href="index.html">← Go Back</a>
       <h1>Vermosa SMP</h1>
       <p>Select Exclusive Server Perks or Donate an Amount for supporting the Server:</p>
     </section>
@@ -529,7 +556,7 @@
     const TIERS = [
       { id: 'sprout', name: 'Sprout', price: 50, perk: 'Discord Sprout badge, 3days x2 Skill Xp, and Priority Support' },
       { id: 'moss', name: 'Moss', price: 100, perk: 'Discord Moss badge, 7days x2 Skill Xp, /echest , and Priority Support' },
-      { id: 'canopy', name: 'Canopy', price: 150, perk: 'Discord Canopy badge, 14days x2 Skill Xp, /echest and /fly ability in Server' },
+      { id: 'azelea', name: 'Azelea', price: 150, perk: 'Discord Azelea badge, 14days x2 Skill Xp, /echest and /fly ability in Server' },
       { id: 'custom', name: 'Custom Amount', price: 10, perk: 'Pick any PHP amount to support server hosting' }
     ];
 
@@ -542,8 +569,15 @@
     const QR_SOURCES = {
       sprout: 'QRs-Payments/Sprout.JPG',
       moss: 'QRs-Payments/MossSupport.JPG',
-      canopy: 'QRs-Payments/CanopyPatreon.JPG',
-      custom: 'QRs-Payments/CostomAmount.JPG'
+      azelea: 'QRs-Payments/AzeleaPatreon.JPG',
+      custom: 'QRs-Payments/CustomAmount.JPG'
+    };
+
+    const TIER_LOGOS = {
+      sprout: 'TierLogo/SproutLogo.png',
+      moss: 'TierLogo/MossLogo.png',
+      azelea: 'TierLogo/AzeleaLogo.png',
+      custom: 'Logo.png'
     };
 
     let state = {
@@ -675,6 +709,7 @@
     function renderTiers() {
       tierListEl.innerHTML = TIERS.map((t) => `
         <button type="button" class="tier-btn ${t.id === state.tierId ? 'active' : ''}" data-tier="${t.id}">
+          <img class="tier-logo" src="${TIER_LOGOS[t.id] || 'Logo.png'}" alt="${t.name} logo" />
           <div class="tier-name">${t.name}</div>
           <div class="tier-price">${t.id === 'custom' ? 'Any' : formatPhp(t.price)}</div>
           <div class="tier-perk">${t.perk}</div>

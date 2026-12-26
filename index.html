@@ -15,9 +15,10 @@
         <a href="#"><img src="Logo.png" alt="" class="desktop_navbar_logo_img"></a>
         <a href="#discord" class="desktop_navbar_link scroll">Community</a>
         <a href="#about" class="desktop_navbar_link scroll">About Us</a>
-        <a href="./Store.html" onclick="openStore()" class="desktop_navbar_link scroll">Store</a>
+        <a href="./Store.html" class="desktop_navbar_link">Store</a>
 
         <div class="desktop_navbar_link2_div">
+            <span id="server-status" class="server-status status-checking"><span class="server-status-dot"></span><span id="server-status-label">Checking...</span></span>
         </div>
     </nav>
 
@@ -27,7 +28,8 @@
         <div id="mobile_navbar_links">
             <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#discord">Community</a>
             <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#about">About Us</a>
-            <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="./Store.html" onclick="openStore()">Store</a>
+            <a class="mobile_navbar_link" onclick="close_mobile_navbar()" href="./Store.html">Store</a>
+            <a class="mobile_navbar_link scroll" onclick="close_mobile_navbar()" href="#join">How to Join</a>
         </div>
         <button type="button" class="icon" aria-label="Toggle menu" onclick="mobile_navbar_link_hider()">&#9776;</button>
         <script>
@@ -245,6 +247,7 @@
                 <!-- Java -->
                 <div class="main3_join_div">
                     <a class="main3_join_title">Java Edition</a>
+                    <p class="main3_join_steps"><strong>How to join:</strong> Open Minecraft Java, choose <b>Multiplayer</b>, then <b>Add Server</b>. Enter the address below and click <b>Done</b>.</p>
                     <div class="main3_join_content_div">
                         <div class="main3_join_categories">
                             <a>IP:</a>
@@ -259,6 +262,7 @@
                 <!-- Bedrock -->
                 <div class="main3_join_div">
                     <a class="main3_join_title">Bedrock Edition</a>
+                    <p class="main3_join_steps"><strong>How to join:</strong> Open Minecraft Bedrock, select <b>Play</b>, then <b>Servers</b> and <b>Add Server</b>. Enter the address and port below.</p>
                     <div class="main3_join_content_div">
                         <div class="main3_join_categories">
                             <a>IP:</a>
@@ -388,6 +392,30 @@
         function openStore() {
             window.open('./Store.html', '_blank');
         }
+
+        // Public status lookup. If the status API is unavailable, show Offline
+        // rather than displaying a misleading server state.
+        async function updateServerStatus() {
+            const status = document.getElementById('server-status');
+            const label = document.getElementById('server-status-label');
+            try {
+                const [java, bedrock] = await Promise.all([
+                    fetch('https://api.mcsrvstat.us/3/vermosasmp.mcsrvr.online', { cache: 'no-store' }).then(r => r.json()),
+                    fetch('https://api.mcsrvstat.us/bedrock/3/vermosasmp.minekraft.fun:19151', { cache: 'no-store' }).then(r => r.json())
+                ]);
+                const online = Boolean(java.online || bedrock.online);
+                status.classList.remove('status-checking', 'status-online', 'status-offline');
+                status.classList.add(online ? 'status-online' : 'status-offline');
+                label.textContent = online ? 'Online' : 'Offline';
+            } catch (error) {
+                status.classList.remove('status-checking', 'status-online');
+                status.classList.add('status-offline');
+                label.textContent = 'Offline';
+            }
+        }
+
+        updateServerStatus();
+        setInterval(updateServerStatus, 60000);
     </script>
 </body>
 </html>
